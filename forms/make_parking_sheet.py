@@ -17,13 +17,16 @@ M = 10 * mm
 # (見出し, 幅の比率, 枠内の補助表記)
 COLS = [
     ("No.", 0.5, None),
-    ("名前", 2.6, None),
-    ("会員番号", 1.8, None),
-    ("入庫時間", 1.6, ":"),
+    ("名前", 2.0, None),
+    ("車両番号", 1.7, None),
+    ("会員番号", 1.5, None),
+    ("入庫時間", 1.3, ":"),
     ("退スタジオ時間", 1.9, ":"),
-    ("概算金額", 1.8, "円"),
-    ("受取", 1.0, None),
+    ("概算金額", 1.6, "円"),
+    ("受取", 0.9, None),
+    ("備考", 1.6, None),
 ]
+AMT = [n for n, _, _ in COLS].index("概算金額")  # 合計を書く列
 
 c = canvas.Canvas(str(OUT), pagesize=(W, H))
 c.setTitle("駐車場支払い表")
@@ -51,7 +54,7 @@ bottom = top - head_h - ROWS * row_h - total_h
 c.setFillGray(0.88)
 c.rect(M, top - head_h, table_w, head_h, stroke=0, fill=1)
 c.setFillGray(0)
-c.setFont(FONT, 11)
+c.setFont(FONT, 10)
 for i, (name, _, _) in enumerate(COLS):
     c.drawCentredString((xs[i] + xs[i + 1]) / 2, top - head_h + 3.2 * mm, name)
 
@@ -74,9 +77,9 @@ c.setFillGray(0.95)
 c.rect(M, ty, table_w, total_h, stroke=0, fill=1)
 c.setFillGray(0)
 c.setFont(FONT, 11)
-c.drawCentredString((xs[0] + xs[5]) / 2, ty + 3.2 * mm, "合　計")
+c.drawCentredString((xs[0] + xs[AMT]) / 2, ty + 3.2 * mm, "合　計")
 c.setFont(FONT, 9)
-c.drawRightString(xs[6] - 2 * mm, ty + 3.2 * mm, "円")
+c.drawRightString(xs[AMT + 1] - 2 * mm, ty + 3.2 * mm, "円")
 
 # 罫線
 c.setLineWidth(0.4)
@@ -85,7 +88,7 @@ for r in range(1, ROWS + 1):
     c.line(M, y, W - M, y)
 for i, x in enumerate(xs):
     if 0 < i < len(xs) - 1:
-        if i in (1, 2, 3, 4):  # 合計行では左側の縦線を省く
+        if i < AMT:  # 合計行では左側の縦線を省く
             c.line(x, top, x, ty + total_h)
         else:
             c.line(x, top, x, ty)
